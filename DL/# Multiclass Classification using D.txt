@@ -1,0 +1,126 @@
+# Multiclass Classification using Deep Neural Network
+# OCR Letter Recognition Dataset
+
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.utils import to_categorical
+
+# --------------------------------------------------
+# Step 1: Load Dataset
+# --------------------------------------------------
+
+# Dataset column names
+columns = [
+    'letter',
+    'x-box', 'y-box', 'width', 'high', 'onpix',
+    'x-bar', 'y-bar', 'x2bar', 'y2bar', 'xybar',
+    'x2ybr', 'xy2br', 'x-ege', 'xegvy',
+    'y-ege', 'yegvx'
+]
+
+# Load dataset
+data = pd.read_csv("letter-recognition.data", names=columns)
+
+print(data.head())
+
+# --------------------------------------------------
+# Step 2: Split Features and Target
+# --------------------------------------------------
+
+X = data.iloc[:, 1:].values
+y = data.iloc[:, 0].values
+
+# --------------------------------------------------
+# Step 3: Encode Target Labels
+# --------------------------------------------------
+
+label_encoder = LabelEncoder()
+y_encoded = label_encoder.fit_transform(y)
+
+# Convert to one-hot encoding
+y_categorical = to_categorical(y_encoded)
+
+# --------------------------------------------------
+# Step 4: Feature Scaling
+# --------------------------------------------------
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# --------------------------------------------------
+# Step 5: Train-Test Split
+# --------------------------------------------------
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled,
+    y_categorical,
+    test_size=0.2,
+    random_state=42
+)
+
+# --------------------------------------------------
+# Step 6: Build Deep Neural Network
+# --------------------------------------------------
+
+model = Sequential()
+
+# Input + Hidden Layer 1
+model.add(Dense(128, activation='relu', input_shape=(16,)))
+
+# Hidden Layer 2
+model.add(Dense(64, activation='relu'))
+
+# Hidden Layer 3
+model.add(Dense(32, activation='relu'))
+
+# Output Layer (26 classes)
+model.add(Dense(26, activation='softmax'))
+
+# --------------------------------------------------
+# Step 7: Compile Model
+# --------------------------------------------------
+
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# --------------------------------------------------
+# Step 8: Train Model
+# --------------------------------------------------
+
+history = model.fit(
+    X_train,
+    y_train,
+    epochs=30,
+    batch_size=32,
+    validation_split=0.2
+)
+
+# --------------------------------------------------
+# Step 9: Evaluate Model
+# --------------------------------------------------
+
+loss, accuracy = model.evaluate(X_test, y_test)
+
+print("\nTest Accuracy:", accuracy * 100)
+
+# --------------------------------------------------
+# Step 10: Prediction Example
+# --------------------------------------------------
+
+prediction = model.predict(X_test[:5])
+
+predicted_classes = np.argmax(prediction, axis=1)
+
+print("\nPredicted Letters:")
+
+for i in predicted_classes:
+    print(label_encoder.inverse_transform([i])[0])

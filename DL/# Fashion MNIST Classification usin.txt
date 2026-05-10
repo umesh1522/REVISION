@@ -1,0 +1,279 @@
+# Fashion MNIST Classification using Deep Neural Network (DNN)
+
+The **Fashion MNIST** dataset contains:
+
+* 70,000 grayscale images
+* Image size: 28×28 pixels
+* 10 fashion categories
+
+Categories:
+
+1. T-shirt/top
+2. Trouser
+3. Pullover
+4. Dress
+5. Coat
+6. Sandal
+7. Shirt
+8. Sneaker
+9. Bag
+10. Ankle boot
+
+---
+
+# Python Code (TensorFlow/Keras)
+
+```python
+# Fashion MNIST Classification using Deep Neural Network
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from tensorflow.keras.datasets import fashion_mnist
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+from tensorflow.keras.utils import to_categorical
+
+# --------------------------------------------------
+# Step 1: Load Dataset
+# --------------------------------------------------
+
+(X_train, y_train), (X_test, y_test) = fashion_mnist.load_data()
+
+print("Training Images Shape:", X_train.shape)
+print("Testing Images Shape:", X_test.shape)
+
+# --------------------------------------------------
+# Step 2: Normalize Data
+# --------------------------------------------------
+
+X_train = X_train / 255.0
+X_test = X_test / 255.0
+
+# --------------------------------------------------
+# Step 3: One-Hot Encoding
+# --------------------------------------------------
+
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+# --------------------------------------------------
+# Step 4: Build Deep Neural Network
+# --------------------------------------------------
+
+model = Sequential()
+
+# Convert 28x28 image into 1D vector
+model.add(Flatten(input_shape=(28, 28)))
+
+# Hidden Layer 1
+model.add(Dense(128, activation='relu'))
+
+# Hidden Layer 2
+model.add(Dense(64, activation='relu'))
+
+# Output Layer
+model.add(Dense(10, activation='softmax'))
+
+# --------------------------------------------------
+# Step 5: Compile Model
+# --------------------------------------------------
+
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# --------------------------------------------------
+# Step 6: Train Model
+# --------------------------------------------------
+
+history = model.fit(
+    X_train,
+    y_train,
+    epochs=10,
+    batch_size=32,
+    validation_split=0.2
+)
+
+# --------------------------------------------------
+# Step 7: Evaluate Model
+# --------------------------------------------------
+
+loss, accuracy = model.evaluate(X_test, y_test)
+
+print("\nTest Accuracy:", accuracy * 100)
+
+# --------------------------------------------------
+# Step 8: Predict Sample Images
+# --------------------------------------------------
+
+predictions = model.predict(X_test[:5])
+
+predicted_classes = np.argmax(predictions, axis=1)
+
+# Fashion Labels
+fashion_labels = [
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot"
+]
+
+print("\nPredicted Classes:")
+
+for i in predicted_classes:
+    print(fashion_labels[i])
+
+# --------------------------------------------------
+# Step 9: Display Sample Image
+# --------------------------------------------------
+
+plt.imshow(X_test[0], cmap='gray')
+plt.title("Sample Fashion Image")
+plt.show()
+```
+
+---
+
+# Install Required Libraries
+
+```bash
+pip install tensorflow matplotlib numpy
+```
+
+---
+
+# Expected Output
+
+```text
+Test Accuracy: 87% to 90%
+```
+
+---
+
+# Neural Network Architecture
+
+```text
+Input Layer   : 28 × 28 image
+Flatten Layer : 784 neurons
+Hidden Layer 1: 128 neurons
+Hidden Layer 2: 64 neurons
+Output Layer  : 10 neurons
+```
+
+---
+
+# Important Concepts
+
+## 1. ReLU Activation Function
+
+Used in hidden layers.
+
+f(x)=\max(0,x)
+
+---
+
+## 2. Softmax Function
+
+Used in output layer for multiclass classification.
+
+\sigma(z_i)=\frac{e^{z_i}}{\sum_{j=1}^{K}e^{z_j}}
+
+---
+
+## 3. Normalization
+
+Pixel values are scaled between 0 and 1.
+
+x_{norm}=\frac{x}{255}
+
+---
+
+# Fashion MNIST Labels
+
+| Label | Category    |
+| ----- | ----------- |
+| 0     | T-shirt/top |
+| 1     | Trouser     |
+| 2     | Pullover    |
+| 3     | Dress       |
+| 4     | Coat        |
+| 5     | Sandal      |
+| 6     | Shirt       |
+| 7     | Sneaker     |
+| 8     | Bag         |
+| 9     | Ankle boot  |
+
+---
+
+# Viva Questions with Answers
+
+### 1. What is Fashion MNIST?
+
+A dataset of clothing images used for image classification.
+
+---
+
+### 2. Why use Flatten layer?
+
+To convert 2D image into 1D vector.
+
+---
+
+### 3. What is multiclass classification?
+
+Classification into more than two classes.
+
+---
+
+### 4. Why use softmax activation?
+
+To get probability values for multiple classes.
+
+---
+
+### 5. What is normalization?
+
+Scaling data into a smaller range for better training.
+
+---
+
+### 6. What optimizer is used?
+
+Adam optimizer.
+
+---
+
+### 7. What loss function is used?
+
+Categorical Crossentropy.
+
+---
+
+### 8. What is epoch?
+
+One complete cycle of training data through the model.
+
+---
+
+### 9. What is overfitting?
+
+When model performs well on training data but poorly on test data.
+
+---
+
+### 10. Applications of Fashion Classification
+
+* Online shopping
+* Smart wardrobe systems
+* Fashion recommendation systems
+* Retail automation
+* Clothing recognition AI
